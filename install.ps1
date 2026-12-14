@@ -1,7 +1,7 @@
 ﻿# Vibe Learning：安裝，或者更新到最新（Windows）。
 #
 #   在 PowerShell 裡執行：
-#   irm https://raw.githubusercontent.com/Malemow/vibe-learning/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Malemow/vibe-learning/windows/install.ps1 | iex
 #
 # 做的事：
 #   1. 確認這臺電腦上裝了 Claude Code
@@ -23,7 +23,7 @@ function Install-VibeLearning {
   try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 
   $Repo = 'Malemow/vibe-learning'
-  $Branch = 'main'
+  $Branch = 'windows'
   $Dir = if ($env:VIBE_LEARNING_DIR) { $env:VIBE_LEARNING_DIR } else { Join-Path $HOME '.claude\skills\vibe-learning' }
   $Data = if ($env:VIBE_LEARNING_HOME) { $env:VIBE_LEARNING_HOME } else { Join-Path $HOME '.vibe-learning' }
   $NodeMajor = 22

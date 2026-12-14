@@ -39,8 +39,8 @@ if (!claude) {
   process.exit(1);
 }
 try {
-  // npm 裝的 claude.cmd 要經過 cmd 才能執行
-  const st = JSON.parse(execFileSync(claude, ['auth', 'status'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000, windowsHide: true, shell: /\.cmd$/i.test(claude) }));
+  // npm 裝的 claude.cmd 要經過 cmd 才能執行；路徑可能有空格，所以加引號
+  const st = JSON.parse(execFileSync(/\.cmd$/i.test(claude) ? `"${claude}"` : claude, ['auth', 'status'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000, windowsHide: true, shell: /\.cmd$/i.test(claude) }));
   if (st && st.loggedIn === false) notes.push(`Claude Code 還沒登入：在${WIN ? '終端機（PowerShell）' : '終端'}執行 claude，照提示登入一次，再回來用。`);
 } catch { /* 老版本沒有這條命令，不管它 */ }
 

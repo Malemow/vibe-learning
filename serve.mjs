@@ -500,7 +500,6 @@ function sourceDirs(cwd) {
   }
   return [...out].slice(0, 8);
 }
-// 從 Claude Code 裡啟動時會帶上這些，傳給子程序會讓它以為自己是巢狀會話
 // 要執行的 claude 命令：[程式, 前置引數]。
 // Windows：原生安裝是 claude.exe，可以直接執行；npm 裝的是 claude.cmd，Node 不經過 shell 執行不了 .cmd，
 // 而經過 cmd 又會弄亂引數裡的換行和引號，所以從 .cmd 裡找出 cli.js，改用 node 直接跑它。
@@ -518,6 +517,7 @@ function claudeCommand() {
   }
   return ['claude', []];
 }
+// 從 Claude Code 裡啟動時會帶上這些，傳給子程序會讓它以為自己是巢狀會話
 const SESSION_ENV = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ATTENDED', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_PID', 'CLAUDE_EFFORT'];
 
 // 每個專案正在跑的 AI（開題、回答），刪專案時先停掉
