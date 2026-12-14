@@ -73,7 +73,8 @@ async function open(slug) {
   if (!st) {
     fs.mkdirSync(ROOT, { recursive: true });
     const log = fs.openSync(LOG_FILE, 'a');
-    spawn(process.execPath, [SELF, 'run'], { detached: true, stdio: ['ignore', log, log] }).unref();
+    // windowsHide：Windows 上 detached 的程序預設會開一個黑色主控台視窗，藏起來
+    spawn(process.execPath, [SELF, 'run'], { detached: true, stdio: ['ignore', log, log], windowsHide: true }).unref();
     for (let i = 0; i < 50 && !st; i++) {
       await sleep(100);
       st = await status();
@@ -84,8 +85,14 @@ async function open(slug) {
     }
   }
   const url = BASE + '/' + (slug ? slug + '/' : '');
-  execFile(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], () => {});
+  openBrowser(url);
   console.log(`Vibe Learning：${url}`);
+}
+
+// 用預設瀏覽器開啟網址。Windows 不經過 cmd（網址裡的 & 會被 cmd 當成指令分隔）
+function openBrowser(url) {
+  if (process.platform === 'win32') execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], { windowsHide: true }, () => {});
+  else execFile(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], () => {});
 }
 
 async function stop(quiet) {
@@ -487,11 +494,28 @@ function sourceDirs(cwd) {
   const topic = readJson(path.join(cwd, 'topic.json'));
   const out = new Set();
   for (const s of Array.isArray(topic?.sources) ? topic.sources : []) {
-    const p = typeof s?.path === 'string' ? s.path.replace(/^~(?=\/|$)/, os.homedir()) : '';
+    const p = typeof s?.path === 'string' ? s.path.replace(/^~(?=[\\/]|$)/, os.homedir()) : '';
     if (!p || !path.isAbsolute(p)) continue;
     try { out.add(fs.statSync(p).isDirectory() ? p : path.dirname(p)); } catch { /* 不在了 */ }
   }
   return [...out].slice(0, 8);
+}
+// 要執行的 claude 命令：[程式, 前置引數]。
+// Windows：原生安裝是 claude.exe，可以直接執行；npm 裝的是 claude.cmd，Node 不經過 shell 執行不了 .cmd，
+// 而經過 cmd 又會弄亂引數裡的換行和引號，所以從 .cmd 裡找出 cli.js，改用 node 直接跑它。
+function claudeCommand() {
+  if (process.platform !== 'win32') return ['claude', []];
+  const dirs = [...String(process.env.PATH ?? '').split(path.delimiter), path.join(os.homedir(), '.local', 'bin')];
+  for (const ext of ['.exe', '.cmd']) for (const d of dirs) {
+    if (!d) continue;
+    const f = path.join(d, 'claude' + ext);
+    if (!fs.existsSync(f)) continue;
+    if (ext === '.exe') return [f, []];
+    const m = /"%~?dp0%\\?([^"]*cli\.[cm]?js)"/i.exec(fs.readFileSync(f, 'utf8'));
+    const cli = m && path.join(d, m[1]);
+    if (cli && fs.existsSync(cli)) return [process.execPath, [cli]];
+  }
+  return ['claude', []];
 }
 // 從 Claude Code 裡啟動時會帶上這些，傳給子程序會讓它以為自己是巢狀會話
 const SESSION_ENV = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ATTENDED', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_MESSAGING_TOKEN', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_PID', 'CLAUDE_EFFORT'];
@@ -511,12 +535,13 @@ function startAgent({ prompt, cwd, tools, onDelta = () => {}, onStatus = () => {
   const t = CLAUDE_TOOLS[tools];
   const wide = t && settings().readAnywhere === true;
   const access = !t ? [] : ['--allowedTools', wide ? READ_ANYWHERE + ',' + t[1] : t[1], ...sourceDirs(cwd).flatMap((d) => ['--add-dir', d]), '--permission-mode', 'dontAsk'];
-  const child = spawn('claude', [
+  const [bin, pre] = claudeCommand();
+  const child = spawn(bin, [...pre,
     '-p', '--safe-mode', '--tools', t ? t[0] : '', ...access,
     '--strict-mcp-config', '--no-session-persistence',
     '--model', CLAUDE_MODEL, '--effort', CLAUDE_EFFORT, '--system-prompt', SYSTEM + (t && !wide ? NARROW : ''),
     '--output-format', 'stream-json', '--include-partial-messages', '--verbose',
-  ], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+  ], { cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   let text = '';
   let stderr = '';
   let settle;
@@ -554,7 +579,7 @@ function startAgent({ prompt, cwd, tools, onDelta = () => {}, onStatus = () => {
 
 function toolStatus(name, input) {
   const i = input ?? {};
-  const base = (f) => String(f ?? '').split('/').filter(Boolean).pop() ?? '';
+  const base = (f) => String(f ?? '').split(/[\\/]/).filter(Boolean).pop() ?? '';
   const cut = (v) => { const t = String(v ?? ''); return t.length > 40 ? t.slice(0, 40) + '…' : t; };
   if (name === 'Read') return '在讀 ' + base(i.file_path);
   if (name === 'Grep') return '在搜「' + cut(i.pattern) + '」';

@@ -16,7 +16,7 @@
                   ~/.vibe-learning/<專案>/：topic.json、data/qa/<id>.json、files/
 ```
 
-- **裝**：`install.sh` 把這個資料夾放到 `~/.claude/skills/vibe-learning/`（它本身就是一個 Claude Code skill，`SKILL.md` 在根目錄），沒有合適的 Node 就下載一份放進 `~/.vibe-learning/_node/`，再執行 `setup.mjs`：做 Mac 圖示、桌面放快捷方式、開啟首頁。再執行一次 `install.sh` 就是更新。
+- **裝**：`install.sh`（Mac）或 `install.ps1`（Windows）把這個資料夾放到 `~/.claude/skills/vibe-learning/`（它本身就是一個 Claude Code skill，`SKILL.md` 在根目錄），沒有合適的 Node 就下載一份放進 `~/.vibe-learning/_node/`，再執行 `setup.mjs`：做圖示（Mac 是「應用程式」裡的 .app，Windows 是「開始」功能表的捷徑）、桌面放快捷方式、開啟首頁。再執行一次安裝腳本就是更新。
 - **開啟**：點「Vibe Learning」圖示，或者 `node serve.mjs`，兩者一樣：服務沒開就在後臺開起來，再在瀏覽器裡開啟首頁 `http://127.0.0.1:4178/`。服務一直開到關機。在 Claude Code 裡打 `/vibe-learning` 也行（照 `SKILL.md` 開啟圖示）。
 - **開新專案**：首頁寫一句話 → `POST /api/new` 建好 `<專案>/topic.json`（帶 `preparing`）→ 頁面跳到 `/<專案>/?ask=<原話>`，自己開始回答這句話。同時服務在後臺（`prepareTopic`）照 `topic-spec.md` 讓 AI 起標題、寫底稿、找資料、想幾個接著問的問題，寫回 `topic.json`；頁面發現它變了，不重新整理就換上新標題。
 - **提問**：`template.html` 裡的 `buildPrompt()` 把材料拼成一條訊息：學習者是誰、專案、資料在哪、底稿、`answer-spec.md` 全文、這一頁是怎麼一路長出來的、這一頁最近 5 個問答、是不是在備註卡片裡問的、問題本身。發到 `api/ask`，服務用 `runAgent()` 起 `claude -p`（Opus，思考力度 high）。回答是一行一個 JSON（文字塊、圖塊），服務邊收邊轉給頁面，頁面邊收邊畫，寫完存成 `data/qa/<id>.json`。
@@ -33,6 +33,7 @@
 |---|---|
 | `SKILL.md` | Claude Code 的 skill：開啟、我想學 X、更新、能讀整臺電腦、出問題、解除安裝 |
 | `install.sh` | 安裝和更新（Mac）：下載到 `~/.claude/skills/vibe-learning/`、找或下載 Node、執行 `setup.mjs` |
+| `install.ps1` | 安裝和更新（Windows），做的事和 `install.sh` 一樣。要能在內建的 Windows PowerShell 5.1 上跑（不用 `??`、`&&`），檔案存成 UTF-8 加 BOM（5.1 才認得中文）；引數裡不放雙引號（5.1 傳給外部程式時會吃掉）；不靠 `Get-FileHash`、`Expand-Archive`（有的環境載到不相容的版本），用 .NET |
 | `setup.mjs` | 裝好以後做的事：檢查 Claude Code、做圖示、桌面快捷方式、開啟首頁，最後列印給使用者的幾句用法 |
 | `serve.mjs` | 本機服務，也是命令列：`node serve.mjs` 開啟首頁，`node serve.mjs <專案>` 開啟某個專案，`stop` 關掉，`run` 前臺執行。首頁、開新專案（後臺開題）、學習頁、存取問答、提問都在這裡 |
 | `render.mjs` | 現場把 `topic.json` 和回答格式填進 `template.html`；首頁的專案列表；檢查一個專案的資料格式 |
@@ -44,11 +45,15 @@
 | `check.mjs` | `node check.mjs <專案目錄>`：查資料格式，再用無頭 Chrome 開啟學習頁，寬屏、中等視窗、大屏、手機各一次，把各項互動都點一遍 |
 | `e2e.mjs` | `node e2e.mjs <服務地址> <一句話> <截圖目錄>`：用 Chrome 除錯協議按真即時間走一遍「首頁寫一句話 → 跳進新專案 → 等回答寫完」，會真的花一次回答的額度 |
 | `mac/make-app.mjs` | `node mac/make-app.mjs [資料夾]`：做「Vibe Learning.app」，點它等於執行 `node serve.mjs`。應用裡記著 node、這個資料夾的位置和做的時候的 PATH；每次開啟從登入 shell 裡取代理設定交給 claude。名字不要改：改了，使用者桌面上的快捷方式會失效 |
+| `win/make-shortcut.mjs` | `node win/make-shortcut.mjs [資料夾]`：Windows 版的圖示。在 `%LOCALAPPDATA%\Vibe Learning\` 做啟動腳本 `launcher.vbs`（隱藏視窗執行 `node serve.mjs`，出錯跳對話框）和 `icon.ico`，「開始」功能表放捷徑。捷徑的「註解」裡寫著 `local.vibe-learning`，用來認出是自己做的；同名的別的捷徑不動。`setup.mjs` 也用它做桌面捷徑 |
+| `win/icon.svg`、`win/icon.ico` | Windows 的圖示：`mac/icon.svg` 裁掉四周留給 macOS 陰影的空白。改了圖示，用無頭 Chrome 把 `win/icon.svg` 截成 16、24、32、48、64、256 的透明 PNG，打包成 `icon.ico`（PNG 格式的 ico） |
 | `mac/icon.svg`、`mac/icon.icns` | 應用的圖示。改了 `icon.svg`，用無頭 Chrome 截成 1024 的透明 PNG，`sips` 縮成各個尺寸，`iconutil` 生成 `icon.icns`。圖裡不要自帶陰影，系統會加 |
 | `vendor/` | 頁面用的開源庫（marked、DOMPurify、KaTeX），服務從 `/_vendor/` 發給頁面，不從 CDN 取 |
 | `docs/design.md` | 設計記錄 |
 | `docs/learning-science.md` | 設計背後的研究證據 |
 | `docs/images/` | `README.md` 裡的截圖 |
+
+Windows 上 `serve.mjs` 找 `claude` 的方法見 `claudeCommand()`：原生安裝的 `claude.exe` 直接執行；npm 裝的 `claude.cmd` 不經過 cmd 執行不了，經過 cmd 又會弄亂引數裡的換行和引號，所以從 `.cmd` 裡找出 `cli.js`，用 node 直接跑。開瀏覽器用 `rundll32 url.dll,FileProtocolHandler`，不經過 cmd（網址裡的 `&`）。所有子程序都帶 `windowsHide`，不跳黑色視窗。
 
 服務固定在 `127.0.0.1:4178`（`VIBE_LEARNING_PORT` 可改），資料目錄 `~/.vibe-learning/`（`VIBE_LEARNING_HOME` 可改），見 `schema.md`。`serve.mjs`、`render.mjs` 改過以後再執行 `node serve.mjs`，會自動重啟服務；`template.html`、`home.html`、`answer-spec.md` 改了不用重啟，開著的頁面兩秒內自己重新整理。
 
@@ -57,7 +62,7 @@
 - 對頁面有意見，改 `template.html`；要改回答格式，改 `answer-spec.md`；改了資料結構，同時改 `schema.md`。改完對每個專案跑 `check.mjs`，有新互動就在 `check.mjs` 里加一項檢查，並確認改之前的版本過不了這項檢查。
 - 想要的是少。加功能前先問學習者；頁面上不放操作說明類的文字。`docs/design.md` 裡記著試過、去掉了的東西。
 - 回答格式和發給 AI 的材料裡，不寫要不要讀檔案、要不要上網查，讓它自己安排。
-- 改了 `serve.mjs` 或 `render.mjs`，服務又正開著（`curl --noproxy '*' 127.0.0.1:4178/__vl` 有回應、`code` 和現在的檔案對不上），改完重啟一次：開啟「Vibe Learning」應用（`open -a "Vibe Learning"`），它發現程式碼變了會自己重啟。頁面會自己重新整理，服務不會。
+- 改了 `serve.mjs` 或 `render.mjs`，服務又正開著（`curl --noproxy '*' 127.0.0.1:4178/__vl` 有回應、`code` 和現在的檔案對不上），改完重啟一次：開啟「Vibe Learning」應用（Mac：`open -a "Vibe Learning"`；Windows：`node serve.mjs`），它發現程式碼變了會自己重啟。頁面會自己重新整理，服務不會。
 - 只在本地提交 git，推送前問學習者。提交說明、程式碼註釋、文件會公開，不寫學習者個人的事和他的原話。
 - 定下來的設計決定，寫進 `docs/design.md`，寫清原因。
 
@@ -69,7 +74,7 @@
 
 ## 測試
 
-- 截圖只看得到靜態畫面，滾動、溢位、圖有沒有畫出來靠 `check.mjs`。看效果用無頭 Chrome 截圖：`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --screenshot=<檔案> --window-size=1500,1000 --virtual-time-budget=6000 <地址>`。
+- 截圖只看得到靜態畫面，滾動、溢位、圖有沒有畫出來靠 `check.mjs`。看效果用無頭 Chrome 截圖：`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --screenshot=<檔案> --window-size=1500,1000 --virtual-time-budget=6000 <地址>`（Windows：`"C:\Program Files\Google\Chrome\Application\chrome.exe"`，沒有 Chrome 用 Edge 的 `msedge.exe` 也行）。
 - 要測真實的提問、開題，另起一個服務，用臨時的資料目錄和埠（`VIBE_LEARNING_HOME=<臨時目錄> VIBE_LEARNING_PORT=4188 node serve.mjs run`），測完刪掉，別動學習者真實的資料。關這個測試服務用 `VIBE_LEARNING_PORT=4188 node serve.mjs stop`，不要用 `pkill -f "serve.mjs run"`：學習者自己的服務也是這條命令，會被一起關掉。
-- 測安裝：`VIBE_LEARNING_SOURCE=<本地資料夾> VIBE_LEARNING_DIR=<臨時目錄>/skill VIBE_LEARNING_HOME=<臨時目錄>/data VIBE_LEARNING_APP_DIR=<臨時目錄>/apps VIBE_LEARNING_DESKTOP=<臨時目錄>/desktop VIBE_LEARNING_NO_OPEN=1 bash install.sh`，不碰真的「應用程式」、桌面和 skill。
+- 測安裝：`VIBE_LEARNING_SOURCE=<本地資料夾> VIBE_LEARNING_DIR=<臨時目錄>/skill VIBE_LEARNING_HOME=<臨時目錄>/data VIBE_LEARNING_APP_DIR=<臨時目錄>/apps VIBE_LEARNING_DESKTOP=<臨時目錄>/desktop VIBE_LEARNING_NO_OPEN=1 bash install.sh`，不碰真的「應用程式」、桌面和 skill。Windows 用同樣的環境變數，再加 `VIBE_LEARNING_STARTMENU=<臨時目錄>/startmenu`，執行 `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`；在 Git Bash 裡跑時先清掉 `PSModulePath`（`env -u PSModulePath …`），不然 Windows PowerShell 5.1 會載到 PowerShell 7 的模組。
 - 在 Claude Code 的 Bash 裡測服務時，`curl` 加 `--noproxy '*'`，不然本機請求可能被轉給代理。
