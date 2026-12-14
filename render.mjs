@@ -1,5 +1,5 @@
-// 学习页的生成和检查。服务每次打开一个学习项目，都用这里现场把 topic.json 和回答格式（answer-spec.md）
-// 填进 template.html；改了模板，所有项目下次打开就是新的。build.mjs、check.mjs 也用这里。
+// 學習頁的生成和檢查。服務每次開啟一個學習專案，都用這裡現場把 topic.json 和回答格式（answer-spec.md）
+// 填進 template.html；改了模板，所有專案下次開啟就是新的。build.mjs、check.mjs 也用這裡。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,42 +10,42 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 const str = (v) => typeof v === 'string' && v.trim();
 const arr = (v) => (Array.isArray(v) ? v : []);
 
-// 嵌进 <script> 里的 JSON：转义 <，避免内容里的 </script> 提前结束脚本
+// 嵌進 <script> 裡的 JSON：轉義 <，避免內容裡的 </script> 提前結束指令碼
 export const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 export const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// 学习页：模板 + 这个项目的 topic.json + 回答格式
+// 學習頁：模板 + 這個專案的 topic.json + 回答格式
 export function renderTopic(dir) {
   const topic = readJson(path.join(dir, 'topic.json'));
   if (!topic) return null;
   const spec = fs.readFileSync(path.join(HERE, 'answer-spec.md'), 'utf8');
   const template = fs.readFileSync(path.join(HERE, 'template.html'), 'utf8');
-  return '<!DOCTYPE html>\n<html lang="zh-CN">\n' + template
+  return '<!DOCTYPE html>\n<html lang="zh-TW">\n' + template
     .replace('__TITLE__', () => escapeHtml(topic.title || 'Vibe Learning'))
     .replace('__TOPIC_JSON__', () => embed(topic))
     .replace('__SPEC_JSON__', () => embed(spec)) + '\n</html>\n';
 }
 
-// 页面代码最后改动的时间：模板或回答格式改了，开着的页面就刷新
+// 頁面程式碼最後改動的時間：模板或回答格式改了，開著的頁面就重新整理
 export function codeRev() {
   const m = (f) => { try { return fs.statSync(path.join(HERE, f)).mtimeMs; } catch { return 0; } };
   return Math.max(m('template.html'), m('answer-spec.md'), m('home.html'));
 }
 
-// 首页用：每个学习项目的标题、问了几个问题、最后问的是什么、什么时候
+// 首頁用：每個學習專案的標題、問了幾個問題、最後問的是什麼、什麼時候
 const topicDirs = (root) => { try { return fs.readdirSync(root).filter((d) => SLUG.test(d) && fs.existsSync(path.join(root, d, 'topic.json'))); } catch { return []; } };
 function readQAs(root, slug) {
   try {
     return fs.readdirSync(path.join(root, slug, 'data', 'qa')).filter((n) => n.endsWith('.json'))
       .map((n) => readJson(path.join(root, slug, 'data', 'qa', n))).filter((q) => q && str(q.q));
-  } catch { return []; /* 还没有问答 */ }
+  } catch { return []; /* 還沒有問答 */ }
 }
 export function listTopics(root) {
   return topicDirs(root).map((slug) => {
     const topic = readJson(path.join(root, slug, 'topic.json')) ?? {};
     const qas = readQAs(root, slug);
     qas.sort((a, b) => String(a.at ?? '').localeCompare(String(b.at ?? '')));
-    // 复述页里说的话不算问题；什么时候用过，复述也算。课程项目里预先放好的笔记（带 lesson）不算问题
+    // 複述頁裡說的話不算問題；什麼時候用過，複述也算。課程專案裡預先放好的筆記（帶 lesson）不算問題
     const retold = new Set(qas.filter((q) => q.retell && q.thread).map((q) => q.thread));
     const asked = qas.filter((q) => !retold.has(q.thread) && !q.lesson);
     const last = asked[asked.length - 1];
@@ -57,13 +57,13 @@ export function listTopics(root) {
       last: last ? last.q : '',
       at: qas[qas.length - 1]?.at || topic.createdAt || '',
       preparing: !!topic.preparing,
-      // 课程项目：属于哪门课、第几集。首页把同一门课的几集收成一张卡片，点进去是这门课的页
+      // 課程專案：屬於哪門課、第幾集。首頁把同一門課的幾集收成一張卡片，點進去是這門課的頁
       course: topic.course && str(topic.course.name) ? { id: str(topic.course.id) ? topic.course.id : topic.course.name, name: topic.course.name, no: topic.course.no, total: topic.course.total, teacher: topic.course.teacher || '', duration: topic.course.duration || '' } : null,
     };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
-// 首页用：学习者在复述页里收进来的思维模型（图上记着 kept），所有项目的，最近收的在前
+// 首頁用：學習者在複述頁裡收進來的思維模型（圖上記著 kept），所有專案的，最近收的在前
 export function listModels(root) {
   const out = [];
   for (const slug of topicDirs(root)) {
@@ -78,7 +78,7 @@ export function listModels(root) {
   return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
-// 检查一个项目的 topic.json 和问答。页面会尽量照样显示，这里只给提醒
+// 檢查一個專案的 topic.json 和問答。頁面會盡量照樣顯示，這裡只給提醒
 const KINDS = ['draw', 'steps', 'tree', 'web', 'flow', 'compare', 'cause', 'analogy', 'layers', 'instance', 'timeline', 'scale', 'formula'];
 const WREL = ['contains', 'partOf', 'isa', 'kind', 'needs', 'usedBy', 'causes', 'because', 'contrast', 'extends', 'example'];
 
@@ -87,32 +87,32 @@ export function checkTopic(dir) {
   const warnings = [];
   const need = (cond, msg) => { if (!cond) errors.push(msg); };
   const topic = readJson(path.join(dir, 'topic.json'));
-  if (!topic) return { errors: [`读不了 ${path.join(dir, 'topic.json')}`], warnings, count: 0 };
-  need(SLUG.test(topic.slug ?? ''), 'slug 只能用小写字母、数字和连字符');
-  need(path.basename(dir) === topic.slug, `slug「${topic.slug}」要和目录名「${path.basename(dir)}」一样`);
+  if (!topic) return { errors: [`讀不了 ${path.join(dir, 'topic.json')}`], warnings, count: 0 };
+  need(SLUG.test(topic.slug ?? ''), 'slug 只能用小寫字母、數字和連字元');
+  need(path.basename(dir) === topic.slug, `slug「${topic.slug}」要和目錄名「${path.basename(dir)}」一樣`);
   need(str(topic.title), '缺 title');
-  need(str(topic.learner), '缺 learner：学习者是谁、会什么、为什么学');
-  if (!str(topic.scope)) warnings.push('没有 scope：这次想弄懂什么，一句话');
-  if (topic.sources != null) need(Array.isArray(topic.sources) && topic.sources.every((s) => str(s?.path) || str(s?.url)), 'sources 每一项要有 path 或 url');
-  if (!str(topic.brief)) warnings.push('没有 brief（底稿）：网页上的 AI 只能靠自己的知识和现查');
-  if (!topic.course && (!Array.isArray(topic.starters) || !topic.starters.length)) warnings.push('没有 starters：2 到 4 个可以从这里问起的问题');
+  need(str(topic.learner), '缺 learner：學習者是誰、會什麼、為什麼學');
+  if (!str(topic.scope)) warnings.push('沒有 scope：這次想弄懂什麼，一句話');
+  if (topic.sources != null) need(Array.isArray(topic.sources) && topic.sources.every((s) => str(s?.path) || str(s?.url)), 'sources 每一項要有 path 或 url');
+  if (!str(topic.brief)) warnings.push('沒有 brief（底稿）：網頁上的 AI 只能靠自己的知識和現查');
+  if (!topic.course && (!Array.isArray(topic.starters) || !topic.starters.length)) warnings.push('沒有 starters：2 到 4 個可以從這裡問起的問題');
 
   let files = [];
-  try { files = fs.readdirSync(path.join(dir, 'data', 'qa')).filter((n) => n.endsWith('.json')); } catch { /* 还没有问答 */ }
+  try { files = fs.readdirSync(path.join(dir, 'data', 'qa')).filter((n) => n.endsWith('.json')); } catch { /* 還沒有問答 */ }
   const ids = new Set(files.map((n) => n.slice(0, -5)));
   for (const n of files) {
     let qa;
-    try { qa = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'qa', n), 'utf8')); } catch (e) { errors.push(`问答 ${n}：不是合法 JSON（${e.message}）`); continue; }
-    const at = `问答 ${n}`;
-    if (!str(qa.id) || qa.id + '.json' !== n) errors.push(`${at}：id 要和文件名一样`);
-    if (!str(qa.q)) errors.push(`${at}：缺 q（问题）`);
-    if (!str(qa.at)) errors.push(`${at}：缺 at（时间）`);
-    if (qa.retell != null && (!str(qa.retell.qa) || !str(qa.thread))) errors.push(`${at}：retell 要有 qa，问答要有 thread`);
-    else if (qa.retell && !ids.has(qa.retell.qa)) warnings.push(`${at}：复述的那个回答（${qa.retell.qa}）找不到了`);
+    try { qa = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'qa', n), 'utf8')); } catch (e) { errors.push(`問答 ${n}：不是合法 JSON（${e.message}）`); continue; }
+    const at = `問答 ${n}`;
+    if (!str(qa.id) || qa.id + '.json' !== n) errors.push(`${at}：id 要和檔名一樣`);
+    if (!str(qa.q)) errors.push(`${at}：缺 q（問題）`);
+    if (!str(qa.at)) errors.push(`${at}：缺 at（時間）`);
+    if (qa.retell != null && (!str(qa.retell.qa) || !str(qa.thread))) errors.push(`${at}：retell 要有 qa，問答要有 thread`);
+    else if (qa.retell && !ids.has(qa.retell.qa)) warnings.push(`${at}：複述的那個回答（${qa.retell.qa}）找不到了`);
     const blocks = Array.isArray(qa.blocks) ? qa.blocks : [];
     if (!blocks.length) errors.push(`${at}：blocks 是空的`);
-    if (!blocks.some((b) => b?.t === 'view') && !qa.lesson) warnings.push(`${at}：没有可视化（view）`);
-    blocks.forEach((b, i) => checkBlock(b, `${at} 第 ${i + 1} 块`, warnings));
+    if (!blocks.some((b) => b?.t === 'view') && !qa.lesson) warnings.push(`${at}：沒有視覺化（view）`);
+    blocks.forEach((b, i) => checkBlock(b, `${at} 第 ${i + 1} 塊`, warnings));
   }
   return { errors, warnings, count: files.length };
 }
@@ -120,57 +120,57 @@ export function checkTopic(dir) {
 function checkBlock(b, at, warnings) {
   if (!b || !['text', 'view', 'saved', 'img', 'fold'].includes(b.t)) { warnings.push(`${at}：t 只能是 text / view / saved / img / fold`); return; }
   if (b.t === 'text' && !str(b.md)) warnings.push(`${at}：text 缺 md`);
-  if (b.t === 'img' && !(Array.isArray(b.items) && b.items.length && b.items.every((it) => str(it?.src)))) warnings.push(`${at}：img 要有 items，每一项要有 src`);
+  if (b.t === 'img' && !(Array.isArray(b.items) && b.items.length && b.items.every((it) => str(it?.src)))) warnings.push(`${at}：img 要有 items，每一項要有 src`);
   if (b.t === 'fold' && (!str(b.title) || !str(b.md))) warnings.push(`${at}：fold 要有 title 和 md`);
   if (b.t !== 'view') return;
-  if (!KINDS.includes(b.kind)) { warnings.push(`${at}：kind「${b.kind}」不认识，只能是 ${KINDS.join(' / ')}`); return; }
+  if (!KINDS.includes(b.kind)) { warnings.push(`${at}：kind「${b.kind}」不認識，只能是 ${KINDS.join(' / ')}`); return; }
   const list = (v) => (Array.isArray(v) ? v : []);
   const bad = (msg) => warnings.push(`${at}（${b.kind}）：${msg}`);
   const k = b.kind;
   const svgOk = (svg, where) => {
-    if (!/^\s*<svg[\s>]/i.test(svg ?? '')) bad(where + 'svg 要是一个完整的 <svg>');
-    else if (!/viewBox=/.test(svg)) bad(where + 'svg 要写 viewBox');
-    if (String(svg ?? '').length > 30000) bad(where + 'svg 太大了（超过 30KB）');
+    if (!/^\s*<svg[\s>]/i.test(svg ?? '')) bad(where + 'svg 要是一個完整的 <svg>');
+    else if (!/viewBox=/.test(svg)) bad(where + 'svg 要寫 viewBox');
+    if (String(svg ?? '').length > 30000) bad(where + 'svg 太大了（超過 30KB）');
   };
   if (k === 'draw') svgOk(b.svg, '');
   if (k === 'steps') {
     const n = list(b.steps).length;
-    if (n < 2) bad('steps 至少两步');
+    if (n < 2) bad('steps 至少兩步');
     if (typeof b.svg === 'string') {
-      // 一张图分几页亮出来：图里的东西标 data-step="2"（第 2 页起）或 "2-3"（只在这几页），每一步只写说明
+      // 一張圖分幾頁亮出來：圖裡的東西標 data-step="2"（第 2 頁起）或 "2-3"（只在這幾頁），每一步只寫說明
       svgOk(b.svg, '');
-      list(b.steps).forEach((s, i) => { if (!str(s?.md) && !str(s?.say)) bad(`第 ${i + 1} 步缺 say（画在图里的那句话）或 md（图上面的说明）`); });
+      list(b.steps).forEach((s, i) => { if (!str(s?.md) && !str(s?.say)) bad(`第 ${i + 1} 步缺 say（畫在圖裡的那句話）或 md（圖上面的說明）`); });
       const marks = [...b.svg.matchAll(/data-step=(?:"([^"]*)"|'([^']*)')/g)].map((m) => m[1] ?? m[2]);
-      if (!marks.length) bad('图里没有标 data-step，翻页时图不会变');
+      if (!marks.length) bad('圖裡沒有標 data-step，翻頁時圖不會變');
       for (const v of marks) {
         const m = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(v);
-        if (!m) bad(`data-step「${v}」只能写成「2」或「2-3」`);
-        else if (+m[1] < 1 || +m[1] > n || (m[2] != null && +m[2] < +m[1])) bad(`data-step「${v}」超出了 1 到 ${n} 页`);
+        if (!m) bad(`data-step「${v}」只能寫成「2」或「2-3」`);
+        else if (+m[1] < 1 || +m[1] > n || (m[2] != null && +m[2] < +m[1])) bad(`data-step「${v}」超出了 1 到 ${n} 頁`);
       }
     } else list(b.steps).forEach((s, i) => svgOk(s?.svg, `第 ${i + 1} 步的 `));
   }
   if (k === 'tree' && !str(b.root?.name)) bad('root 要有 name');
   if (k === 'web') {
     if (!str(b.center?.name)) bad('center 要有 name');
-    if (!list(b.links).length) bad('links 不能为空');
+    if (!list(b.links).length) bad('links 不能為空');
     for (const l of list(b.links)) if (!WREL.includes(l?.rel)) bad(`rel「${l?.rel}」只能是 ${WREL.join(' / ')}`);
-    if (list(b.links).length > 10) bad('links 超过 10 个，画不下');
+    if (list(b.links).length > 10) bad('links 超過 10 個，畫不下');
   }
   if (k === 'flow') {
-    if (!list(b.steps).length) bad('steps 不能为空');
+    if (!list(b.steps).length) bad('steps 不能為空');
     const actors = new Set(list(b.actors).map((a) => a?.id));
-    if (actors.size) for (const s of list(b.steps)) for (const f of ['from', 'to', 'at']) if (s?.[f] != null && !actors.has(s[f])) bad(`步骤「${s?.title}」的 ${f}「${s[f]}」不在 actors 里`);
+    if (actors.size) for (const s of list(b.steps)) for (const f of ['from', 'to', 'at']) if (s?.[f] != null && !actors.has(s[f])) bad(`步驟「${s?.title}」的 ${f}「${s[f]}」不在 actors 裡`);
   }
   if (k === 'compare') {
     const n = list(b.items).length;
-    if (n < 2) bad('items 至少两样');
-    for (const r of list(b.rows)) if (list(r?.values).length !== n) bad(`行「${r?.aspect}」的 values 数量要和 items 一样`);
+    if (n < 2) bad('items 至少兩樣');
+    for (const r of list(b.rows)) if (list(r?.values).length !== n) bad(`行「${r?.aspect}」的 values 數量要和 items 一樣`);
   }
-  if (k === 'cause' && list(b.chain).length < 2) bad('chain 至少两环');
-  if (k === 'analogy' && (!list(b.pairs).length || !str(b.breaks))) bad('要有 pairs 和 breaks（哪里不像）');
-  if (k === 'layers' && list(b.layers).length < 2) bad('layers 至少两层');
+  if (k === 'cause' && list(b.chain).length < 2) bad('chain 至少兩環');
+  if (k === 'analogy' && (!list(b.pairs).length || !str(b.breaks))) bad('要有 pairs 和 breaks（哪裡不像）');
+  if (k === 'layers' && list(b.layers).length < 2) bad('layers 至少兩層');
   if (k === 'instance' && !str(b.code) && !list(b.rows).length) bad('要有 code 或 rows');
-  if (k === 'timeline' && !list(b.events).length) bad('events 不能为空');
-  if (k === 'scale' && !list(b.items).every((it) => Number.isFinite(Number(it?.value)))) bad('items 的 value 要是数字');
+  if (k === 'timeline' && !list(b.events).length) bad('events 不能為空');
+  if (k === 'scale' && !list(b.items).every((it) => Number.isFinite(Number(it?.value)))) bad('items 的 value 要是數字');
   if (k === 'formula' && !str(b.tex)) bad('要有 tex');
 }

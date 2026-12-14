@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 在 Mac 上做一个「Vibe Learning.app」：双击它，和在终端里运行 node serve.mjs 一样，
-// 服务没开就在后台开起来，再在浏览器里打开首页。它自己没有窗口。
-// 用法：node mac/make-app.mjs [放在哪个文件夹]（默认 /Applications，写不进去就放 ~/Applications）
-// 应用里记着 node 和这个项目的位置，还有现在终端里的 PATH（从程序坞、启动台打开的应用拿不到终端的 PATH，
-// 就找不到 claude）。项目搬了家、命令行工具装到了别处，重新运行一次。
-// 上网要走代理、代理写在 ~/.zshrc 这类文件里的：应用每次打开时从登录 shell 里取一次代理设置，交给 claude。
-// 图标的原图是 icon.svg，icon.icns 是用它生成的。
+// 在 Mac 上做一個「Vibe Learning.app」：雙擊它，和在終端裡執行 node serve.mjs 一樣，
+// 服務沒開就在後臺開起來，再在瀏覽器裡開啟首頁。它自己沒有視窗。
+// 用法：node mac/make-app.mjs [放在哪個資料夾]（預設 /Applications，寫不進去就放 ~/Applications）
+// 應用裡記著 node 和這個專案的位置，還有現在終端裡的 PATH（從程式塢、啟動臺開啟的應用拿不到終端的 PATH，
+// 就找不到 claude）。專案搬了家、命令列工具裝到了別處，重新執行一次。
+// 上網要走代理、代理寫在 ~/.zshrc 這類檔案裡的：應用每次開啟時從登入 shell 裡取一次代理設定，交給 claude。
+// 圖示的原圖是 icon.svg，icon.icns 是用它生成的。
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -26,12 +26,12 @@ if (process.platform !== 'darwin') {
 const dest = process.argv[2] ? path.resolve(process.argv[2]) : writable('/Applications') ? '/Applications' : path.join(os.homedir(), 'Applications');
 const app = path.join(dest, NAME + '.app');
 
-// 同名的别的应用不动
+// 同名的別的應用不動
 if (fs.existsSync(app)) {
   let id = '';
-  try { id = execFileSync('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info.plist'), 'CFBundleIdentifier'], { encoding: 'utf8' }).trim(); } catch { /* 读不出来就当不是 */ }
+  try { id = execFileSync('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info.plist'), 'CFBundleIdentifier'], { encoding: 'utf8' }).trim(); } catch { /* 讀不出來就當不是 */ }
   if (id !== ID) {
-    console.error(`${app} 已经有一个别的应用了，没有动它。`);
+    console.error(`${app} 已經有一個別的應用了，沒有動它。`);
     process.exit(1);
   }
   fs.rmSync(app, { recursive: true });
@@ -40,9 +40,9 @@ if (fs.existsSync(app)) {
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const exports = [['PATH', process.env.PATH], ...ENV.map((k) => [k, process.env[k]])].filter(([, v]) => v).map(([k, v]) => `export ${k}=${q(v)}`);
 const launcher = `#!/bin/bash
-# 由 ${q(path.join(REPO, 'mac', 'make-app.mjs'))} 生成。服务没开就在后台开起来，再在浏览器里打开首页。
+# 由 ${q(path.join(REPO, 'mac', 'make-app.mjs'))} 生成。服務沒開就在後臺開起來，再在瀏覽器裡開啟首頁。
 ${exports.join('\n')}
-# 代理：从登录 shell 里取（最多等 5 秒），只认这几个变量
+# 代理：從登入 shell 裡取（最多等 5 秒），只認這幾個變數
 while IFS= read -r line; do
   case "$line" in
     http_proxy=*|https_proxy=*|all_proxy=*|no_proxy=*|HTTP_PROXY=*|HTTPS_PROXY=*|ALL_PROXY=*|NO_PROXY=*) export "$line" ;;
@@ -51,7 +51,7 @@ done < <(/usr/bin/perl -e 'alarm 5; exec @ARGV' "\${SHELL:-/bin/zsh}" -lic 'echo
 out=$(${q(process.execPath)} ${q(path.join(REPO, 'serve.mjs'))} 2>&1) && exit 0
 /usr/bin/osascript - "$out" <<'EOF'
 on run argv
-  display alert "${NAME} 没能打开" message (item 1 of argv) as critical
+  display alert "${NAME} 沒能開啟" message (item 1 of argv) as critical
 end run
 EOF
 `;
@@ -79,11 +79,11 @@ fs.mkdirSync(path.join(contents, 'Resources'), { recursive: true });
 fs.writeFileSync(path.join(contents, 'Info.plist'), plist);
 fs.writeFileSync(path.join(contents, 'MacOS', 'launcher'), launcher, { mode: 0o755 });
 fs.copyFileSync(path.join(HERE, 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
-// 让访达、程序坞马上认出新图标
+// 讓訪達、程式塢馬上認出新圖示
 try {
   execFileSync('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', app]);
-} catch { /* 认不出来也能用，过一会儿图标会自己出来 */ }
-console.log(`做好了：${app}\n可以拖到程序坞里。`);
+} catch { /* 認不出來也能用，過一會兒圖示會自己出來 */ }
+console.log(`做好了：${app}\n可以拖到程式塢裡。`);
 
 function writable(dir) {
   try { fs.accessSync(dir, fs.constants.W_OK); return true; } catch { return false; }

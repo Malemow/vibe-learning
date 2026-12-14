@@ -1,80 +1,82 @@
 # Vibe Learning
 
-想学什么，写一句话。AI 回答你的时候，会一边讲一边把背后的道理画成一张图：有哪几样东西、它们怎么连、背后是哪条规律。看懂了图，你就能自己往下推。
+> 繁體中文（台灣）版，fork 自 [Tasihi89/vibe-learning](https://github.com/Tasihi89/vibe-learning)。
 
-它在你自己的 Mac 上运行，用你自己的 Claude Code。
+想學什麼，寫一句話。AI 回答你的時候，會一邊講一邊把背後的道理畫成一張圖：有哪幾樣東西、它們怎麼連、背後是哪條規律。看懂了圖，你就能自己往下推。
 
-![首页：写一句想学的](docs/images/home.png)
+它在你自己的 Mac 上執行，用你自己的 Claude Code。
 
-![一步步翻的图：每页出一个变化，讲它的话就画在旁边](docs/images/step.png)
+![首頁：寫一句想學的](docs/images/home.png)
 
-![翻到最后，整张图连起来](docs/images/answer.png)
+![一步步翻的圖：每頁出一個變化，講它的話就畫在旁邊](docs/images/step.png)
 
-## 能做什么
+![翻到最後，整張圖連起來](docs/images/answer.png)
 
-- **每个回答一张 AI 自己画的图**。图上写真名字（术语），每个跟一句大白话。讲的是有先后的事，图会一页一页翻：每页出一个变化，讲它的那句话就画在旁边，像老师在白板上边讲边画。
-- **哪段没看懂，选中它接着问**。问答挂在旁边的备注里，备注还能展开成一整页，里面再选中再问。
-- **记着你一路是怎么问下来的**。左边的目录、顶上的地图，重点的页可以标颜色。
-- **复述**：想看看自己是不是真懂了，用自己的话讲一遍。AI 把你讲的画出来，和正确的对比，改掉想错的地方。改好的图可以收进首页的「思维模型」。
-- **都在你自己的电脑上**：学习记录存在本机，提问用的是你自己的 Claude Code 登录和额度。
+## 能做什麼
 
-## 安装
+- **每個回答一張 AI 自己畫的圖**。圖上寫真名字（術語），每個跟一句大白話。講的是有先後的事，圖會一頁一頁翻：每頁出一個變化，講它的那句話就畫在旁邊，像老師在白板上邊講邊畫。
+- **哪段沒看懂，選中它接著問**。問答掛在旁邊的備註裡，備註還能展開成一整頁，裡面再選中再問。
+- **記著你一路是怎麼問下來的**。左邊的目錄、頂上的地圖，重點的頁可以標顏色。
+- **複述**：想看看自己是不是真懂了，用自己的話講一遍。AI 把你講的畫出來，和正確的對比，改掉想錯的地方。改好的圖可以收進首頁的「思維模型」。
+- **都在你自己的電腦上**：學習記錄存在本機，提問用的是你自己的 Claude Code 登入和額度。
 
-需要一台 Mac，装好并登录了 [Claude Code](https://claude.com/claude-code)。
+## 安裝
 
-**方法一（推荐）**：打开 Claude Code，把这句话发给它：
+需要一臺 Mac，裝好並登入了 [Claude Code](https://claude.com/claude-code)。
 
-```
-帮我安装 Vibe Learning：https://github.com/Tasihi89/vibe-learning
-```
-
-一两分钟就装好。装好后浏览器会自己打开首页，桌面上多一个「Vibe Learning」图标，Claude 会告诉你怎么用。
-
-**方法二**：打开「终端」，粘贴这一行，按回车：
+**方法一（推薦）**：開啟 Claude Code，把這句話發給它：
 
 ```
-curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash
+幫我安裝 Vibe Learning：https://github.com/Malemow/vibe-learning
 ```
 
-### 给 Claude 看：帮用户安装时照这个做
+一兩分鐘就裝好。裝好後瀏覽器會自己開啟首頁，桌面上多一個「Vibe Learning」圖示，Claude 會告訴你怎麼用。
 
-1. 在终端运行 `curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash`。它会确认装了 Claude Code，把程序放到 `~/.claude/skills/vibe-learning/`（同时是一个 skill，以后用户打 `/vibe-learning` 就能用），没有 18 版以上的 Node 就下载一份只给它用的（放在 `~/.vibe-learning/_node/`），再在「应用程序」里做图标、桌面放快捷方式、打开首页。不需要管理员密码。
-2. 中途出错，照报错的话处理。多半是网络：上 GitHub 或 nodejs.org 要开代理的，请用户打开代理再运行一次。
-3. 跑完，把最后「装好了」那一段原样转告用户。
+**方法二**：開啟「終端」，貼上這一行，按回車：
 
-## 怎么用
+```
+curl -fsSL https://raw.githubusercontent.com/Malemow/vibe-learning/main/install.sh | bash
+```
 
-- **打开**：点桌面上的「Vibe Learning」（「应用程序」里也有，可以拖到程序坞），或者在 Claude Code 里打 `/vibe-learning`。
-- **学**：在首页写一句想学的东西，按回车。有先后的事，图会分几页，点「下一步」往下翻。
-- **追问**：哪一段没看懂，用鼠标选中它，点「问 Claude」。
-- **复述**：鼠标移到回答上，点右上角的复述图标，用自己的话讲一遍。
+### 給 Claude 看：幫使用者安裝時照這個做
+
+1. 在終端執行 `curl -fsSL https://raw.githubusercontent.com/Malemow/vibe-learning/main/install.sh | bash`。它會確認裝了 Claude Code，把程式放到 `~/.claude/skills/vibe-learning/`（同時是一個 skill，以後使用者打 `/vibe-learning` 就能用），沒有 18 版以上的 Node 就下載一份只給它用的（放在 `~/.vibe-learning/_node/`），再在「應用程式」裡做圖示、桌面放快捷方式、開啟首頁。不需要管理員密碼。
+2. 中途出錯，照報錯的話處理。多半是網路：上 GitHub 或 nodejs.org 要開代理的，請使用者開啟代理再執行一次。
+3. 跑完，把最後「裝好了」那一段原樣轉告使用者。
+
+## 怎麼用
+
+- **開啟**：點桌面上的「Vibe Learning」（「應用程式」裡也有，可以拖到程式塢），或者在 Claude Code 裡打 `/vibe-learning`。
+- **學**：在首頁寫一句想學的東西，按回車。有先後的事，圖會分幾頁，點「下一步」往下翻。
+- **追問**：哪一段沒看懂，用滑鼠選中它，點「問 Claude」。
+- **複述**：滑鼠移到回答上，點右上角的複述圖示，用自己的話講一遍。
 
 ## 要知道的
 
-- **花的是你 Claude Code 的额度**。每个回答都用 Opus 认真想，一个回答一般要一两分钟，比平时聊天花得多。
-- **学习记录**存在 `~/.vibe-learning/`，只在你的电脑上。
-- **AI 能碰什么**：能上网查资料；只读得到每个学习项目自己的文件夹；只能往项目的 `files/` 里存东西；不能运行命令。想让它讲你电脑上的代码、软件，在 Claude Code 里说「让 Vibe Learning 能读我电脑上的文件」（会先跟你说清楚风险）。
-- 目前只支持 Mac，页面和回答都是中文。
+- **花的是你 Claude Code 的額度**。每個回答都用 Opus 認真想，一個回答一般要一兩分鐘，比平時聊天花得多。
+- **學習記錄**存在 `~/.vibe-learning/`，只在你的電腦上。
+- **AI 能碰什麼**：能上網查資料；只讀得到每個學習專案自己的資料夾；只能往專案的 `files/` 裡存東西；不能執行命令。想讓它講你電腦上的程式碼、軟體，在 Claude Code 裡說「讓 Vibe Learning 能讀我電腦上的檔案」（會先跟你說清楚風險）。
+- 目前只支援 Mac，頁面和回答都是中文。
 
-## 更新和卸载
+## 更新和解除安裝
 
-- **更新**：在 Claude Code 里说「更新 Vibe Learning」，或者再运行一次上面那行安装命令。学习记录不动。
-- **卸载**：在 Claude Code 里说「卸载 Vibe Learning」。
+- **更新**：在 Claude Code 裡說「更新 Vibe Learning」，或者再執行一次上面那行安裝命令。學習記錄不動。
+- **解除安裝**：在 Claude Code 裡說「解除安裝 Vibe Learning」。
 
-## 想用 Codex 或别的 AI
+## 想用 Codex 或別的 AI
 
-现在只支持 Claude Code。整个程序只有一处在调用 Claude：`serve.mjs` 里的 `startAgent()`。想换成 Codex 或别的命令行 AI，把这个仓库交给你的 AI，让它先读 `AGENTS.md` 的「换成别的 AI」，照着改这一个函数就行。
+現在只支援 Claude Code。整個程式只有一處在呼叫 Claude：`serve.mjs` 裡的 `startAgent()`。想換成 Codex 或別的命令列 AI，把這個倉庫交給你的 AI，讓它先讀 `AGENTS.md` 的「換成別的 AI」，照著改這一個函式就行。
 
-## 它是怎么运转的
+## 它是怎麼運轉的
 
 ```
-浏览器里的页面  ⇄  serve.mjs（本机的小服务，127.0.0.1:4178）  ⇄  claude -p（你自己的 Claude Code）
+瀏覽器裡的頁面  ⇄  serve.mjs（本機的小服務，127.0.0.1:4178）  ⇄  claude -p（你自己的 Claude Code）
                          │
-                  ~/.vibe-learning/<项目>/：问答、资料
+                  ~/.vibe-learning/<專案>/：問答、資料
 ```
 
-页面把问题和这一页的来龙去脉发给本机的小服务，小服务调用你电脑上的 Claude Code，回答边写边传回页面，页面边收边画。回答的格式和画图的规矩在 `answer-spec.md`，设计为什么是现在这样在 `docs/design.md`，改它之前先读 `AGENTS.md`。
+頁面把問題和這一頁的來龍去脈發給本機的小服務，小服務呼叫你電腦上的 Claude Code，回答邊寫邊傳回頁面，頁面邊收邊畫。回答的格式和畫圖的規矩在 `answer-spec.md`，設計為什麼是現在這樣在 `docs/design.md`，改它之前先讀 `AGENTS.md`。
 
-## 协议
+## 協議
 
-[MIT](LICENSE)。页面用到的开源库（marked、DOMPurify、KaTeX）和它们的协议见 [`vendor/`](vendor/README.md)。
+[MIT](LICENSE)。頁面用到的開源庫（marked、DOMPurify、KaTeX）和它們的協議見 [`vendor/`](vendor/README.md)。

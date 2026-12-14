@@ -1,11 +1,11 @@
 {
   "name": "vibe-learning",
   "version": "1.0.0",
-  "description": "Vibe Learning：问一句，AI 边讲边画一张图讲给你听。在你自己的 Mac 上运行，用你自己的 Claude Code。",
+  "description": "Vibe Learning：問一句，AI 邊講邊畫一張圖講給你聽。在你自己的 Mac 上執行，用你自己的 Claude Code。",
   "type": "module",
   "private": true,
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/Tasihi89/vibe-learning.git" },
+  "repository": { "type": "git", "url": "https://github.com/Malemow/vibe-learning.git" },
   "bin": { "vibe-learning": "serve.mjs" },
   "scripts": {
     "start": "node serve.mjs",

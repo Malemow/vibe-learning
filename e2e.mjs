@@ -1,6 +1,6 @@
-// 端到端走一遍：用 Chrome 调试协议按真实时间驱动页面。打开首页，写一句话开新项目，等回答写完，截几张图。
-// 用法：node e2e.mjs <服务地址> <一句话> <截图目录> [最多等几秒]
-// 会真的问一次、开一次题，花学习者的额度。用临时数据目录另起一个服务来测，见 AGENTS.md。
+// 端到端走一遍：用 Chrome 除錯協議按真即時間驅動頁面。開啟首頁，寫一句話開新專案，等回答寫完，截幾張圖。
+// 用法：node e2e.mjs <服務地址> <一句話> <截圖目錄> [最多等幾秒]
+// 會真的問一次、開一次題，花學習者的額度。用臨時資料目錄另起一個服務來測，見 AGENTS.md。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 const [base, q, outDir, waitSec = '150'] = process.argv.slice(2);
