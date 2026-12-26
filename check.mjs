@@ -28,6 +28,11 @@ const chrome = process.env.CHROME || [
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
+  // Windows：Chrome，沒有就用系統內建的 Edge（同樣是 Chromium）
+  ...['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'].filter((k) => process.env[k]).flatMap((k) => [
+    process.env[k] + '\\Google\\Chrome\\Application\\chrome.exe',
+    process.env[k] + '\\Microsoft\\Edge\\Application\\msedge.exe',
+  ]),
 ].find((p) => fs.existsSync(p));
 if (!chrome) {
   console.error('找不到 Chrome。裝好 Chrome，或者用環境變數 CHROME 指定路徑。');
@@ -695,7 +700,7 @@ let total = 0;
 for (const [label, size] of [['寬屏', '1500,900'], ['中等視窗', '1143,1000'], ['大屏', '2048,1100'], ['手機', '390,844']]) {
   let dom = '';
   try {
-    dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--window-size=${size}`, '--virtual-time-budget=20000', '--dump-dom', 'file://' + file],
+    dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--window-size=${size}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(file).href],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], timeout: 120000 });
   } catch (e) {
     console.error(`${label}：Chrome 沒跑完（${e.message.split('\n')[0]}）`);
